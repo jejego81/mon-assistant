@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Écho" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Écho</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-2: #1c2230;
+      --border: #273043;
+      --text: #f3f5f8;
+      --muted: #9aa4b8;
+      --accent: #6ee7b7;
+      --accent-2: #60a5fa;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 24px);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 10px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px rgba(110, 231, 183, 0.55);
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .install-banner {
+      display: none;
+      background: rgba(96, 165, 250, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--text);
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .capture-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.45;
+      resize: none;
+      outline: none;
+      min-height: 64px;
+    }
+
+    textarea::placeholder {
+      color: #6b768c;
+    }
+
+    .preview-wrap {
+      position: relative;
+      display: none;
+    }
+
+    .preview-wrap img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .remove-img {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(11, 13, 18, 0.8);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .capture-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .left-tools {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #34d399);
+      color: #062117;
+    }
+
+    .btn-tool {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-tool.recording {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section.active {
+      display: flex;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card.proactive {
+      border-left: 3px solid var(--accent);
+      background: linear-gradient(180deg, rgba(110, 231, 183, 0.06), var(--surface));
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge-tache { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+    .badge-idee { background: rgba(96, 165, 250, 0.16); color: var(--accent-2); }
+    .badge-reco { background: rgba(110, 231, 183, 0.16); color: var(--accent); }
+    .badge-note { background: rgba(154, 164, 184, 0.16); color: var(--muted); }
+
+    .card-content {
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .card-photo {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.76rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .oracle-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .oracle-bar input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .oracle-answer {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .suggestion-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.76rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding: 24px 12px;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>Écho</h1>
+        </div>
+        <div class="subtitle">Dépose en 3s. Retrouve au bon moment.</div>
+      </div>
+      <button class="link-btn" id="resetDemoBtn">Exemples</button>
+    </header>
+
+    <div class="install-banner" id="installBanner">
+      <span>📲 Installer <strong>Écho</strong> sur ton écran d'accueil</span>
+      <button class="btn btn-primary" id="installBtn" style="padding:7px 11px;font-size:0.78rem;">Installer</button>
+    </div>
+
+    <div class="capture-box">
+      <textarea
+        id="captureInput"
+        placeholder="Note rapide, idée, tâche, recommandation..."
+      ></textarea>
+
+      <div class="preview-wrap" id="previewWrap">
+        <img id="previewImg" alt="Aperçu" />
+        <button class="remove-img" id="removeImgBtn" type="button">✕ Retirer</button>
+      </div>
+
+      <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;" />
+
+      <div class="capture-actions">
+        <div class="left-tools">
+          <button class="btn btn-tool" id="micBtn" type="button">🎙️ Voix</button>
+          <button class="btn btn-tool" id="photoBtn" type="button">📷 Photo</button>
+        </div>
+        <button class="btn btn-primary" id="saveBtn" type="button">Capturer →</button>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="proactive">✨ À propos</button>
+      <button class="tab" data-tab="oracle">🔮 Oracle</button>
+      <button class="tab" data-tab="all">🗂️ Mémoire (<span id="countAll">0</span>)</button>
+    </nav>
+
+    <section class="section active" id="tab-proactive">
+      <div class="section-header">
+        <span>Pertinent maintenant</span>
+        <span id="todayLabel"></span>
+      </div>
+      <div id="proactiveList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+
+    <section class="section" id="tab-oracle">
+      <div class="oracle-bar">
+        <input type="text" id="oracleInput" placeholder="Demande à ta mémoire..." />
+        <button class="btn btn-primary" id="askBtn" type="button">OK</button>
+      </div>
+      <div class="suggestions">
+        <button class="suggestion-pill" data-q="Mes tâches">Mes tâches</button>
+        <button class="suggestion-pill" data-q="Sarah">Sarah</button>
+        <button class="suggestion-pill" data-q="Idées">Mes idées</button>
+        <button class="suggestion-pill" data-q="Recommandations">Recommandations</button>
+      </div>
+      <div id="oracleResult"></div>
+    </section>
+
+    <section class="section" id="tab-all">
+      <div class="section-header">
+        <span>Toutes les captures</span>
+        <button class="link-btn" id="clearAllBtn">Tout effacer</button>
+      </div>
+      <div id="allList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+  </div>
+
+  <script>
+    // Enregistrement du Service Worker (PWA)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Bouton d'installation natif (Android / Chrome)
+    let deferredPrompt = null;
+    const installBanner = document.getElementById("installBanner");
+    const installBtn = document.getElementById("installBtn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBanner.style.display = "flex";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBanner.style.display = "none";
+    });
+
+    const STORAGE_KEY = "echo_pwa_memories_v1";
+    const DEFAULT_MEMORIES = [
+      {
+        id: "m1",
+        text: "Penser à appeler Marc demain matin pour récupérer le numéro du plombier",
+        type: "tache",
+        people: ["Marc"],
+        when: "Demain matin",
+        tags: ["appel"],
+        image: null,
+        done: false,
+        createdAt: Date.now() - 3600 * 1000 * 2
+      },
+      {
+        id: "m2",
+        text: "Sarah m'a recommandé le livre « Atomic Habits » et un resto japonais vers République",
+        type: "reco",
+        people: ["Sarah"],
+        when: null,
+        tags: ["livre", "restaurant"],
+        image: null,
+        done: false,
+        createdAt: Date.now() - 3600 * 1000 * 24
+      }
+    ];
+
+    let memories = loadMemories();
+    let pendingImage = null;
+
+    function loadMemories() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [...DEFAULT_MEMORIES];
+      } catch {
+        return [...DEFAULT_MEMORIES];
+      }
+    }
+
+    function saveMemories() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+      } catch {
+        alert("Stockage local plein : supprime quelques anciennes photos.");
+      }
+      renderAll();
+    }
+
+    function analyzeText(text) {
+      const lower = text.toLowerCase();
+      let type = "note";
+      if (/(penser à|faire|appeler|envoyer|acheter|payer|vérifier|rdv|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/i.test(lower)) {
+        type = "tache";
+      } else if (/(idée|concept|projet|et si|créer|lancer)/i.test(lower)) {
+        type = "idee";
+      } else if (/(recommand|conseill|livre|film|série|resto|restaurant|musique|lire|regarder)/i.test(lower)) {
+        type = "reco";
+      }
+
+      const timeMatch = text.match(/\b(aujourd'hui|demain(?:\s+matin|\s+soir)?|ce\s+soir|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semaine\s+prochaine)\b/i);
+      const when = timeMatch ? timeMatch[0] : null;
+
+      const words = text.split(/\s+/);
+      const stopWords = new Set(["Penser", "Idée", "Projet", "Appeler", "Demain", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche", "Photo"]);
+      const people = [];
+      words.forEach((w, idx) => {
+        const clean = w.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ-]/g, "");
+        if (idx > 0 && clean.length >= 3 && /^[A-ZÀ-Ö]/.test(clean) && !stopWords.has(clean)) {
+          if (!people.includes(clean)) people.push(clean);
+        }
+      });
+
+      const keywords = ["livre", "film", "restaurant", "resto", "cadeau", "appel", "facture", "voyage", "projet", "photo"];
+      const tags = keywords.filter(k => lower.includes(k));
+      if (pendingImage && !tags.includes("photo")) tags.push("photo");
+
+      return { type, people, when, tags };
+    }
+
+    // Compression photo légère pour mobile
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("photoBtn").addEventListener("click", () => {
+      document.getElementById("photoInput").click();
+    });
+
+    document.getElementById("photoInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      pendingImage = await compressImage(file);
+      document.getElementById("previewImg").src = pendingImage;
+      document.getElementById("previewWrap").style.display = "block";
+    });
+
+    document.getElementById("removeImgBtn").addEventListener("click", () => {
+      pendingImage = null;
+      document.getElementById("photoInput").value = "";
+      document.getElementById("previewWrap").style.display = "none";
+    });
+
+    function addMemory(rawText) {
+      const text = rawText.trim() || (pendingImage ? "Photo capturée" : "");
+      if (!text && !pendingImage) return;
+
+      const parsed = analyzeText(text);
+      memories.unshift({
+        id: "m_" + Date.now(),
+        text,
+        type: parsed.type,
+        people: parsed.people,
+        when: parsed.when,
+        tags: parsed.tags,
+        image: pendingImage,
+        done: false,
+        createdAt: Date.now()
+      });
+
+      pendingImage = null;
+      document.getElementById("photoInput").value = "";
+      document.getElementById("previewWrap").style.display = "none";
+      saveMemories();
+    }
+
+    window.toggleDone = (id) => {
+      memories = memories.map(m => m.id === id ? { ...m, done: !m.done } : m);
+      saveMemories();
+    };
+
+    window.deleteMemory = (id) => {
+      memories = memories.filter(m => m.id !== id);
+      saveMemories();
+    };
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function typeBadge(type) {
+      const map = {
+        tache: ["badge-tache", "Tâche"],
+        idee: ["badge-idee", "Idée"],
+        reco: ["badge-reco", "Recommandation"],
+        note: ["badge-note", "Note"]
+      };
+      const [cls, label] = map[type] || map.note;
+      return `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    function formatRelativeTime(ts) {
+      const diffMin = Math.round((Date.now() - ts) / 60000);
+      if (diffMin < 1) return "À l'instant";
+      if (diffMin < 60) return `Il y a ${diffMin} min`;
+      const diffH = Math.round(diffMin / 60);
+      if (diffH < 24) return `Il y a ${diffH} h`;
+      return `Il y a ${Math.round(diffH / 24)} j`;
+    }
+
+    function createCardHTML(m, isProactive = false) {
+      const chips = [];
+      if (m.when) chips.push(`⏰ ${m.when}`);
+      m.people.forEach(p => chips.push(`👤 ${p}`));
+      m.tags.forEach(t => chips.push(`#${t}`));
+
+      return `
+        <div class="card ${isProactive ? "proactive" : ""}">
+          <div class="card-top">
+            ${typeBadge(m.type)}
+            <span style="font-size:0.74rem;color:var(--muted);">${formatRelativeTime(m.createdAt)}</span>
+          </div>
+          <div class="card-content" style="${m.done ? "text-decoration:line-through;opacity:0.55;" : ""}">
+            ${escapeHTML(m.text)}
+          </div>
+          ${m.image ? `<img class="card-photo" src="${m.image}" alt="Capture" />` : ""}
+          ${chips.length ? `<div class="meta-row">${chips.map(c => `<span class="chip">${escapeHTML(c)}</span>`).join("")}</div>` : ""}
+          <div class="card-footer">
+            <button class="link-btn" onclick="toggleDone('${m.id}')">${m.done ? "↩️ Réactiver" : "✓ Fait"}</button>
+            <button class="link-btn" onclick="deleteMemory('${m.id}')">Supprimer</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      document.getElementById("countAll").textContent = memories.length;
+      document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("fr-FR", {
+        weekday: "short", day: "numeric", month: "short"
+      });
+
+      const proactiveItems = memories
+        .filter(m => !m.done && (m.type === "tache" || m.when || (Date.now() - m.createdAt < 3600 * 1000 * 12)))
+        .slice(0, 5);
+
+      document.getElementById("proactiveList").innerHTML = proactiveItems.length
+        ? proactiveItems.map(m => createCardHTML(m, true)).join("")
+        : `<div class="empty">Rien d'urgent maintenant. Capture une pensée ou une photo ci-dessus.</div>`;
+
+      document.getElementById("allList").innerHTML = memories.length
+        ? memories.map(m => createCardHTML(m, false)).join("")
+        : `<div class="empty">Ta mémoire est vide.</div>`;
+    }
+
+    function queryOracle(question) {
+      const q = question.trim().toLowerCase();
+      const container = document.getElementById("oracleResult");
+      if (!q) return;
+
+      const tokens = q.replace(/[?.,!;:]/g, "").split(/\s+/).filter(w => w.length > 2);
+      const matches = memories.filter(m => {
+        const haystack = `${m.text} ${m.type} ${m.people.join(" ")} ${m.tags.join(" ")} ${m.when || ""}`.toLowerCase();
+        if (q.includes("tâche") || q.includes("tache")) return m.type === "tache" && !m.done;
+        if (q.includes("idée") || q.includes("idee")) return m.type === "idee";
+        if (q.includes("recommand")) return m.type === "reco";
+        return tokens.some(t => haystack.includes(t));
+      });
+
+      if (!matches.length) {
+        container.innerHTML = `<div class="oracle-answer">Aucun souvenir trouvé pour <strong>« ${escapeHTML(question)} »</strong>.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="oracle-answer" style="margin-bottom:10px;">
+          <strong>${matches.length} résultat${matches.length > 1 ? "s" : ""}</strong> :
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${matches.map(m => createCardHTML(m, false)).join("")}
+        </div>
+      `;
+    }
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const input = document.getElementById("captureInput");
+      addMemory(input.value);
+      input.value = "";
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("tab-" + tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("askBtn").addEventListener("click", () => {
+      queryOracle(document.getElementById("oracleInput").value);
+    });
+
+    document.querySelectorAll(".suggestion-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.getElementById("oracleInput").value = pill.dataset.q;
+        queryOracle(pill.dataset.q);
+      });
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      memories = [];
+      saveMemories();
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      memories = [...DEFAULT_MEMORIES];
+      saveMemories();
+    });
+
+    const micBtn = document.getElementById("micBtn");
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "fr-FR";
+      micBtn.addEventListener("click", () => {
+        micBtn.classList.add("recording");
+        micBtn.textContent = "🎙️ ...";
+        recognition.start();
+      });
+      recognition.onresult = (e) => {
+        const t = e.results[0][0].transcript;
+        const input = document.getElementById("captureInput");
+        input.value = (input.value ? input.value + " " : "") + t;
+      };
+      recognition.onend = () => {
+        micBtn.classList.remove("recording");
+        micBtn.textContent = "🎙️ Voix";
+      };
+    } else {
+      micBtn.style.display = "none";
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
